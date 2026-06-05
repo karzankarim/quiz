@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پرسیارەکان</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Naskh Arabic', serif;
+    background: #0f1923;
+    color: #e8e0d0;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    direction: rtl;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.3rem;
+    color: #f0c040;
+    margin-bottom: 24px;
+    padding: 12px;
+    border-bottom: 2px solid #f0c04044;
+    letter-spacing: 0.5px;
+  }
+
+  .question-card {
+    background: #1a2535;
+    border: 1.5px solid #2a3a50;
+    border-radius: 16px;
+    padding: 18px 16px 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 20px #0006;
+    transition: border-color 0.3s;
+  }
+
+  .question-card.revealed {
+    border-color: #f0c04066;
+  }
+
+  .q-number {
+    font-size: 0.75rem;
+    color: #f0c040;
+    font-weight: 700;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+
+  .q-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #ddd8cc;
+    margin-bottom: 14px;
+  }
+
+  .q-text .math {
+    color: #7ec8e3;
+    font-style: italic;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .option-btn {
+    background: #121e2d;
+    border: 1.5px solid #2a3a50;
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #ccc5b5;
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: 0.92rem;
+    text-align: right;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    direction: rtl;
+  }
+
+  .option-btn:active {
+    transform: scale(0.98);
+  }
+
+  .option-btn.correct {
+    background: #0d3320;
+    border-color: #2ecc71;
+    color: #2ecc71;
+    font-weight: 700;
+  }
+
+  .option-btn.wrong {
+    background: #2d0f0f;
+    border-color: #e74c3c;
+    color: #e74c3c;
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.4;
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 0.85rem;
+    margin-top: 4px;
+    min-height: 20px;
+    font-weight: 600;
+    transition: opacity 0.3s;
+  }
+
+  .feedback.correct { color: #2ecc71; }
+  .feedback.wrong   { color: #e74c3c; }
+
+  .score-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #0f1923ee;
+    backdrop-filter: blur(6px);
+    text-align: center;
+    padding: 8px;
+    font-size: 0.9rem;
+    color: #f0c040;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #f0c04033;
+  }
+</style>
+</head>
+<body>
+
+<div class="score-bar" id="scoreBar">نمرە: ٠ / ٣</div>
+<h1>📐 پرسیارەکانی فیزیا</h1>
+
+<div id="quiz"></div>
+
+<script>
+const questions = [
+  {
+    id: 10,
+    text: "10 − (10π rev) یەکسانە بە:",
+    options: [
+      { label: "أ", text: "20 rad" },
+      { label: "ب", text: "20π² rad" },
+      { label: "ج", text: "5 rad" },
+      { label: "د", text: "5π rad" },
+    ],
+    correct: 1, // ب - 20π² rad
+    note: "چونکە: 10π rev × 2π rad/rev = 20π² rad — وەڵامی دروست: 20π² rad"
+  },
+  {
+    id: 11,
+    text: "πrad پەیوەندیی بە پلە و ژمارەی خولەکانەوە بەم شێوەیە دەبێت:",
+    options: [
+      { label: "أ", text: "π = ½ rev = 180°" },
+      { label: "ب", text: "π = ½ rev = 90°" },
+      { label: "ج", text: "π = ½ rev = 3.14°" },
+      { label: "د", text: "π = ½ rev = 360°" },
+    ],
+    correct: 0, // أ
+    note: "π rad = 180° = ½ rev — ئەمە پەیوەندییەکی بنەڕەتییە"
+  },
+  {
+    id: 12,
+    text: "چەقە گۆشەیەکە کە دریژی کەوانەکەی یەکسانەکەی نیوە تیرەی بازنەکەی:",
+    options: [
+      { label: "أ", text: "رادیەن" },
+      { label: "ب", text: "گۆشە لادان" },
+      { label: "ج", text: "گۆشە خێرایی" },
+      { label: "د", text: "گۆشە تاودان" },
+    ],
+    correct: 0, // أ - رادیەن
+    note: "رادیەن: گۆشەیەکە کە کەوانەکەی یەکسانە بە نیوە تیرەکەی — پێناسەی بنەڕەتی"
+  }
+];
+
+let score = 0;
+let answered = 0;
+
+function updateScore() {
+  document.getElementById('scoreBar').textContent = `نمرە: ${score} / ${answered}`;
+}
+
+function render() {
+  const container = document.getElementById('quiz');
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${qi}`;
+
+    card.innerHTML = `
+      <div class="q-number">پرسیار ${q.id}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options" id="opts-${qi}">
+        ${q.options.map((o, oi) => `
+          <button class="option-btn" onclick="answer(${qi}, ${oi})">
+            ${o.label}- ${o.text}
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb-${qi}"></div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function answer(qi, chosen) {
+  const q = questions[qi];
+  const opts = document.querySelectorAll(`#opts-${qi} .option-btn`);
+  const fb = document.getElementById(`fb-${qi}`);
+  const card = document.getElementById(`card-${qi}`);
+
+  // prevent re-answering
+  if (card.classList.contains('revealed')) return;
+  card.classList.add('revealed');
+  answered++;
+
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) {
+      btn.classList.add('correct');
+    } else if (i === chosen && chosen !== q.correct) {
+      btn.classList.add('wrong');
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  if (chosen === q.correct) {
+    score++;
+    fb.textContent = '✅ ئەرێ، وەڵامی دروستە!';
+    fb.className = 'feedback correct';
+  } else {
+    fb.textContent = `❌ هەڵەیە — ${q.note}`;
+    fb.className = 'feedback wrong';
+  }
+
+  updateScore();
+}
+
+render();
+</script>
+</body>
+</html>
